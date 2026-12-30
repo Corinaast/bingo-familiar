@@ -29,6 +29,7 @@ export async function arrancar({ puerto = 4321, datos = join(RAIZ, 'datos') } = 
           return json(400, { message: 'No se pudo completar. Revisa los datos' })
         }
       }
+      if (ruta === '/config.js') { res.writeHead(200, { 'Content-Type': TIPOS['.js'], 'Cache-Control': 'no-cache' }); return res.end('window.BINGO = {}') }
       const archivo = normalize(join(DIST, ruta === '/' ? 'index.html' : ruta))
       if (!archivo.startsWith(DIST + sep)) return json(404, { message: 'No existe' })
       const datosArchivo = await readFile(archivo)

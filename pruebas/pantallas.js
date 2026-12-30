@@ -1,6 +1,6 @@
 // Recorre partidas completas en varios teléfonos simulados (se ejecuta con Playwright).
 async (page) => {
-  const B='http://localhost:4399/', D='capturas/';
+  const B='https://corinaast.github.io/bingo-familiar/', D='capturas/';
   const br=await page.context().browser().browserType().launch({headless:true,channel:'chrome'}).catch(()=>page.context().browser().browserType().launch({headless:true}));
   const correr=async(nom,equipos,gente)=>{
     const log=[],ab=[];let paso='';
@@ -25,7 +25,7 @@ async (page) => {
         if(t===1&&equipos)await ps[0].getByRole('switch').click({force:true,timeout:15000});
         await a.locator('.cuenta').waitFor({state:'detached'});
         await a.getByRole('button',{name:'Extraer número'}).click();await a.waitForTimeout(3600);if(t===1)await foto(a,'control',true);
-        await a.evaluate(async code=>{const k=JSON.parse(localStorage['bingo.salas'])[code].admin;const f=(n,b)=>fetch('/api/rpc/'+n,{method:'POST',body:JSON.stringify({codigo:code,clave:k,...b})}).then(r=>r.json());for(;;){const e=await f('bingo_estado',{});if(e.sala.fase!=='jugando')break;await f('bingo_admin',{accion:'extraer',datos:{esperado:e.bolas.length}})}},code);
+        await a.evaluate(async code=>{const k=JSON.parse(localStorage['bingo.salas'])[code].admin;const f=(n,b)=>fetch(BINGO.supabaseUrl+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:BINGO.supabaseKey},body:JSON.stringify({codigo:code,clave:k,...b})}).then(r=>r.json());for(;;){const e=await f('bingo_estado',{});if(e.sala.fase!=='jugando')break;await f('bingo_admin',{accion:'extraer',datos:{esperado:e.bolas.length}})}},code);
         await a.getByText(/Confirmar (ganador|resultado)/).waitFor();await a.waitForTimeout(3600);await ancho(a,'verificar');
         let canto=0;for(const p of ps){if(await p.getByText('¡Completaste la figura!').count()){await foto(p,'bingo');await p.getByRole('button',{name:'¡BINGO!'}).click({force:true});await p.getByText('¡Cantado!').waitFor();canto++;break}}
         log.push(`turno ${t}: canto valido ${canto}`);if(t===1)await foto(a,'verificar',true);
